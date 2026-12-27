@@ -1127,7 +1127,7 @@ $("#inq").onsubmit=async e=>{
 /* ---------- chat: the front desk agent (Retell API) in the site's own design ----------
    The key below is public on purpose and only works on vaquerorvpark.com. A chat starts with the visitor's first message. */
 (function(){
-  const API="https://api.retellai.com", KEY="public_key_e72e855034b45e674349a", AGENT="agent_91a7d107e282bb31934e490464";
+  const API="https://api.retellai.com", KEY="public_key_e72e855034b45e674349a", AGENT="agent_91a7d107e282bb31934e490464", VERSION=0; // VERSION: the published Retell version visitors get; raise it to release a newer one
   const GREETING="Howdy! Welcome to Vaquero RV Park in Pleasanton. I'm the park's automated assistant. Are you looking for a lot for your own RV or a furnished RV, do you live here and need a hand, or is it something else?";
   const box=$("#chat"), msgs=$("#msgs"), fab=$("#chatfab"), input=$("#chatin"), quick=$("#quick"), send=$("#chatform button");
   let chatId=null, log=[], busy=false, drawn=false;
@@ -1147,7 +1147,7 @@ $("#inq").onsubmit=async e=>{
       return await r.json();
     }finally{clearTimeout(t)}
   };
-  const start=async()=>{chatId=(await post("/create-chat",{agent_id:AGENT})).chat_id;save()};
+  const start=async()=>{chatId=(await post("/create-chat",{agent_id:AGENT,agent_version:VERSION})).chat_id;save()};
   async function ask(q){
     q=q.trim(); if(!q||busy) return;
     busy=true; send.disabled=true; quick.hidden=true; add("me",q);
