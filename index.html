@@ -859,6 +859,9 @@ const SPECIAL = {
   10: { status:"available", type:"rvpark", ph:8, rent:725, deposit:550, desc:"Park-owned, furnished 1 bed / 1 bath RV, ready for move-in. Utilities, free Wi-Fi and laundry access included. Month-to-month.", features:["1 bed / 1 bath","30-amp","Furnished","Utilities included","A/C","Refrigerator","Cats & small dogs OK"], video:"photos/lot10-tour.mp4" },
   21: { status:"available", type:"rvpark", ph:6, rent:800, deposit:550, desc:"Park-owned 2 bed / 1 bath RV, furnished and ready for move-in. Utilities, free Wi-Fi and laundry access included. Month-to-month.", features:["2 bed / 1 bath","30-amp","Furnished","Utilities included","A/C","Assigned parking","Cats & small dogs OK"], video:"photos/lot21-tour.mp4" }
 };
+/* Move-in offer: first-month price by lot. Only the phone and chat agents use it, and only for lots marked available above.
+   No offer: leave it empty, {}. The build writes the open lots and this offer to dist/front-desk.json, which both agents read. */
+const OFFER = { 10: 675, 21: 750, 31: 800 };
 const LOTS = ROWS.map(([id,type,amps],i)=>{
   const s=SPECIAL[id]||{};
   return { id, status:s.status||"occupied", type, amps, rent:s.rent??null, deposit:s.deposit??null,
@@ -1122,7 +1125,12 @@ $("#inq").onsubmit=async e=>{
       return await r.json();
     }finally{clearTimeout(t)}
   };
-  const start=async()=>{chatId=(await post("/create-chat",{agent_id:AGENT,agent_version:VERSION})).chat_id;save()};
+  // today's open lots and offer, from this site; if they can't be read, the assistant leaves it to management
+  const facts=async()=>{
+    try{const r=await fetch("/front-desk.json",{cache:"no-cache"}); const f=await r.json(); if(r.ok&&f.open_lots&&f.move_in_offer) return {open_lots:f.open_lots,move_in_offer:f.move_in_offer}}catch(e){}
+    return {open_lots:"Not known right now. Management will confirm which lots are open.",move_in_offer:"None to mention."};
+  };
+  const start=async()=>{chatId=(await post("/create-chat",{agent_id:AGENT,agent_version:VERSION,retell_llm_dynamic_variables:await facts()})).chat_id;save()};
   async function ask(q){
     q=q.trim(); if(!q||busy) return;
     busy=true; send.disabled=true; quick.hidden=true; add("me",q);

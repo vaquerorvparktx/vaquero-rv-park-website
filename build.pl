@@ -491,6 +491,29 @@ $pagest
 TXT
   close $l;
 }
+# --- front-desk.json: what the phone and chat agents say is open, in words that can be read aloud ---
+{
+  my ($offerblock) = $src =~ m{const OFFER = \{(.*?)\};} or die "OFFER not found";
+  my %first = $offerblock =~ m{([\d.]+):\s*(\d+)}g;
+  my @w = qw(zero one two three four five);
+  my @avail = sort { $a->{id} <=> $b->{id} } grep { $_->{status} eq 'available' } @open;
+  my $lots = join ' ', map {
+    my $l = $_;
+    (my $d = $l->{desc}) =~ s/ Utilities, free Wi-Fi and laundry access included\.//;
+    $d =~ s/ Month-to-month\.//;
+    $d =~ s{(\d) bed / (\d) bath}{($w[$1] // $1) . '-bedroom, ' . ($w[$2] // $2) . '-bath'}ge;
+    my $more = join ', ', map { s/^(\d+)-amp$/$1 amp power/r } grep { !m{bed /|^Furnished$|^Utilities|^Cats} } @{$l->{features}};
+    "Lot $l->{id} ($type{$l->{type}}{name}): $d Has $more. " . money($l->{rent}) . ' a month, ' . money($l->{deposit}) . ' deposit.'
+  } @avail;
+  $lots ||= 'No lots or RVs are open right now. Offer to take their details so management can call when one comes up.';
+  my @o = grep { $first{$_->{id}} } @avail;
+  for (@o) { die "OFFER for lot $_->{id} is not below its rent" unless $first{$_->{id}} < $_->{rent} }
+  my $offer = @o ? join(' ', map { "Lot $_->{id}: " . money($first{$_->{id}}) . ' for the first month, then ' . money($_->{rent}) . ' a month.' } @o)
+    . ' The $550 deposit can be split, $300 at move-in and $250 at the end of the first month.' : 'None right now.';
+  open my $f, '>:raw', 'dist/front-desk.json' or die $!;
+  printf $f qq({"open_lots":"%s","move_in_offer":"%s"}\n), j($lots), j($offer);
+  close $f;
+}
 open my $s, '>:raw', 'dist/sitemap.xml' or die $!;
 print $s qq{<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n}
         . qq{  <url><loc>$SITE_URL/</loc><lastmod>$today</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n}
