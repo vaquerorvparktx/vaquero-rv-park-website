@@ -359,36 +359,6 @@ dialog::backdrop{background:var(--scrim)}
 /* chat */
 .chat-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;background:var(--denim);color:var(--denim-ink);border:0;border-radius:99px;padding:12px 18px 12px 12px;cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);font:600 1rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
 .chat-fab img{width:30px;height:30px;border-radius:7px;display:block}
-.chat{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;
-  width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 140px));
-  background:var(--paper);border:1px solid var(--rule);border-radius:12px;
-  box-shadow:0 30px 70px -24px rgba(28,16,9,.55);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
-.chat[hidden]{display:none}
-.chat-h{background:var(--brand-dark);color:var(--brand-cream);padding:14px 16px;display:flex;align-items:center;gap:11px;border-bottom:2px solid var(--gold-line)}
-.chat-h img{width:36px;height:36px;border-radius:8px;display:block;box-shadow:0 0 0 1px rgba(201,162,39,.55)}
-.chat-h b{font:700 1.08rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
-.chat-h small{display:block;font:400 .66rem/1.3 var(--mono);color:color-mix(in srgb,var(--brand-cream) 70%,transparent);margin-top:4px}
-.chat-h button{margin-left:auto;flex:0 0 auto;background:none;border:1px solid color-mix(in srgb,var(--brand-cream) 32%,transparent);border-radius:50%;width:30px;height:30px;color:inherit;font:400 1.05rem/1 var(--mono);cursor:pointer}
-.chat-h button:hover{background:color-mix(in srgb,var(--brand-cream) 15%,transparent)}
-.msgs{overflow-y:auto;overscroll-behavior:contain;padding:16px 14px;display:flex;flex-direction:column;gap:12px;background:var(--ground);scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
-.msgs::-webkit-scrollbar{width:8px}
-.msgs::-webkit-scrollbar-thumb{background:var(--rule);border-radius:99px}
-.m{max-width:88%;padding:11px 14px;border-radius:14px;font-size:.94rem;line-height:1.5;box-shadow:0 1px 2px rgba(28,16,9,.07)}
-.m.bot{background:var(--paper);border:1px solid var(--rule);border-bottom-left-radius:4px;align-self:flex-start}
-.m.me{background:var(--denim);color:var(--denim-ink);border-bottom-right-radius:4px;align-self:flex-end}
-.m.bot a:not(.inline){color:var(--denim);text-underline-offset:2px}
-.m a.inline{display:inline-flex;align-items:center;margin-top:10px;font:600 .88rem/1 var(--display);letter-spacing:.07em;text-transform:uppercase;background:var(--denim);color:var(--denim-ink);padding:9px 12px;border-radius:4px;text-decoration:none}
-.m.typing{display:flex;gap:5px;align-items:center;padding:14px 16px}
-.m.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.2s infinite}
-.m.typing i:nth-child(2){animation-delay:.2s}
-.m.typing i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
-.quick{display:flex;flex-wrap:wrap;gap:7px;padding:12px 14px;background:var(--paper);border-top:1px solid var(--rule)}
-.quick button{font:500 .76rem/1 var(--mono);padding:9px 11px;border-radius:99px;border:1px solid var(--rule);background:var(--ground);color:var(--ink-2);cursor:pointer}
-.quick button:hover{border-color:var(--denim);color:var(--denim)}
-.chat form{display:flex;gap:8px;align-items:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--paper)}
-.chat input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:99px;background:var(--ground);padding:11px 15px;font:400 16px/1.3 var(--serif)}
-.chat form button{flex:0 0 auto;border:0;background:var(--denim);color:var(--denim-ink);border-radius:99px;min-height:42px;padding:0 17px;font:600 .9rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 
 /* mobile action bar (phones only) */
 .mbar{display:none}
@@ -429,9 +399,9 @@ dialog{overflow:auto;overscroll-behavior:contain}
   .mbar svg{width:18px;height:18px}
   .chat-fab{bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:10px;right:12px}
   .chat-fab .lbl{display:none}
-  .chat{left:0;right:0;bottom:0;width:100%;height:100dvh;border-radius:0;border:0;z-index:70;padding-top:env(safe-area-inset-top,0px)}
-  .chat-h{padding:16px}
-  .chat-h button{width:36px;height:36px;font-size:1.25rem}
+  /* Retell chat: its button sits above the call / text bar; the open chat uses the whole screen instead */
+  body.chat-open .mbar{display:none}
+  body:not(.chat-open) #retell-widget-root{inset:0 0 calc(64px + env(safe-area-inset-bottom,0px)) 0!important;transform:translateZ(0);pointer-events:none}
   dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
   .dlg-body{padding:18px 16px 28px}
   .dlg-body h3{font-size:2rem}
@@ -743,7 +713,7 @@ dialog{overflow:auto;overscroll-behavior:contain}
   </div>
 </footer>
 
-<button class="chat-fab" id="chatfab" aria-expanded="false" aria-controls="chat">
+<button class="chat-fab" id="chatfab" type="button" aria-label="Chat with Vaquero RV Park">
   <img src="photos/app-icon.png" alt="" aria-hidden="true">
   <span class="lbl">Ask Vaquero</span>
 </button>
@@ -752,17 +722,6 @@ dialog{overflow:auto;overscroll-behavior:contain}
   <a class="sms-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Text</a>
   <a class="go" href="#apply" data-apply>Send an inquiry</a>
 </nav>
-<div class="chat" id="chat" hidden role="dialog" aria-label="Chat with Vaquero RV Park">
-  <div class="chat-h">
-    <img src="photos/app-icon.png" alt="" aria-hidden="true">
-    <div><b>Vaquero Assistant</b><small>Answers instantly · a human follows up</small></div>
-    <button id="chatx" aria-label="Close chat">×</button>
-  </div>
-  <div class="msgs" id="msgs" aria-live="polite"></div>
-  <div class="quick" id="quick"></div>
-  <form id="chatform"><input id="chatin" placeholder="Ask about lots, rates, pets…" autocomplete="off" aria-label="Your question"><button type="submit">Send</button></form>
-</div>
-
 <dialog id="lightbox" aria-label="Photo viewer" style="width:min(1100px,calc(100vw - 32px))">
   <div style="position:relative"><button class="x" id="lbx" aria-label="Close">×</button><img id="lbimg" alt="" style="display:block;width:100%;max-height:calc(100dvh - 120px);object-fit:contain;background:#111"></div>
   <p id="lbcap" class="note" style="margin:0;padding:12px 16px"></p>
@@ -1095,41 +1054,24 @@ $("#inq").onsubmit=async e=>{
   (function tick(){if(auto){x-=.25;set()}requestAnimationFrame(tick)})();
 })();
 
-/* ---------- chatbot (rule-based demo on SITE data) ---------- */
+/* ---------- chat (Retell agent; the 1 MB widget loads only when someone taps the button) ---------- */
 (function(){
-  const box=$("#chat"), msgs=$("#msgs"), fab=$("#chatfab");
-  const add=(html,who="bot")=>{const d=document.createElement("div");d.className="m "+who;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight};
-  const applyBtn=`<br><a class="inline" href="#" data-apply>Send an inquiry →</a>`;
-  function answer(q){
-    q=q.toLowerCase();
-    const av=LOTS.filter(l=>l.status==="available");
-    if(/avail|open|vacan|lot/.test(q)) return `We have <b>${av.length} lots open</b>: ${av.map(l=>`Lot ${l.id} (${typeName(l.type)})`).join(", ")}. ${av.map(l=>`Lot ${l.id} is ${money(l.rent)}/month`).join("; ")}.<br><a class="inline" href="#lots">View lots →</a>`;
-    if(/rate|rent|price|cost|how much|\$|deposit/.test(q)) return `RV lots are <b>$400/month</b> (30 amp) or <b>$500/month</b> (50 amp). Park-owned RVs and tiny homes vary by unit, and open lots show their rent and $550 deposit.`+applyBtn;
-    if(/pet|dog|cat/.test(q)) return `Cats and small dogs are welcome, subject to approval. A fenced dog park is coming with our Phase 2 expansion.`;
-    if(/apply|application|move in|lease/.test(q)) return `Send us the inquiry form or call or text us. We will get back to you quickly.`+applyBtn;
-    if(/where|address|locat|direction|heb|h-e-b|walmart|bank|store/.test(q)) return `We're at <b>772 Humble Camp Rd, Pleasanton, TX 78064</b>, about ${nb("H-E-B").min} minutes from H-E-B and ${nb("Wells Fargo Bank").min} from Wells Fargo on Oaklawn Rd, and ${nb("Downtown San Antonio").min} minutes from downtown San Antonio.<br><a class="inline" href="#location">See location →</a> · <a class="inline" href="nearby-towns/">Nearby towns →</a>`;
-    if(/wifi|wi-fi|internet|secur|camera|safe|gate/.test(q)) return `Free Wi-Fi covers the park and 24-hour camera surveillance is active. Security gates are coming soon.`;
-    if(/night|week|short|weekend|daily/.test(q)) return `We focus on monthly, long-term residents, so we don't offer nightly or weekend stays.`;
-    if(/expan|phase|new lot|playground|kids|play/.test(q)) return `Phase 2 adds 41 lots on the 3 acres directly behind the park, plus new roads, a kids play area, a dog park and a recreation area.<br><a class="inline" href="#phase2">Read the plan →</a>`;
-    if(/rv|mobile|trailer|amp|50|30/.test(q)) return `We rent RV lots (30 or 50 amp), park-owned RVs, park-owned tiny homes, and a few rent-to-own homes.`;
-    return `Good question. I'll pass it along. For a fast answer, call or text <a href="${SITE.phoneHref}">${SITE.phone}</a> or email <a href="mailto:${SITE.email}">${SITE.email}</a>.`;
-  }
-  const ask=q=>{
-    if(!q.trim())return;
-    add(esc(q),"me");
-    const t=document.createElement("div"); t.className="m bot typing"; t.innerHTML="<i></i><i></i><i></i>";
-    msgs.appendChild(t); msgs.scrollTop=msgs.scrollHeight;
-    setTimeout(()=>{t.remove();add(answer(q))},480);
+  const fab=$("#chatfab"), icon=fab.querySelector("img").src;
+  fab.onclick=()=>{
+    fab.disabled=true; fab.style.opacity=.7;
+    const s=document.createElement("script");
+    s.id="retell-widget"; s.src="https://dashboard.retellai.com/retell-widget-v2.js";
+    const set={"public-key":"public_key_e72e855034b45e674349a","agent-id":"agent_91a7d107e282bb31934e490464",
+      title:"Vaquero RV Park","bot-name":"Vaquero assistant","logo-url":icon,"fab-icon-url":icon,"fab-text":"Ask Vaquero",
+      color:"#8C2B18","show-ai-popup":"false","auto-open":"true"};
+    for(const k in set) s.setAttribute("data-"+k,set[k]);
+    s.onload=()=>{fab.hidden=true;document.body.classList.add("chat-open")};
+    s.onerror=()=>{s.remove();fab.disabled=false;fab.style.opacity="";location.hash="contact"};
+    document.body.appendChild(s);
   };
-  let greeted=false;
-  const toggle=open=>{box.hidden=!open;fab.setAttribute("aria-expanded",open);
-    if(open&&!greeted){greeted=true;add(`Howdy! 🤠 Welcome to <b>Vaquero RV Park</b> in Pleasanton. I can help with open lots, rates, pets, or applying. What do you need?`)}
-    if(open)$("#chatin").focus()};
-  fab.onclick=()=>toggle(box.hidden); $("#chatx").onclick=()=>toggle(false);
-  $("#quick").innerHTML=["Any lots open?","What's the rent?","Pets allowed?","How do I apply?","Where are you?"].map(q=>`<button type="button">${q}</button>`).join("");
-  $$("#quick button").forEach(b=>b.onclick=()=>ask(b.textContent));
-  $("#chatform").onsubmit=e=>{e.preventDefault();ask($("#chatin").value);$("#chatin").value=""};
-  msgs.addEventListener("click",e=>{if(e.target.closest("a[href^='#']:not([data-apply])"))toggle(false)});
+  // open or closed? whatever is in the middle of the screen tells us, without relying on Retell's own class names
+  const check=()=>{const r=$("#retell-widget-root"); if(r) setTimeout(()=>document.body.classList.toggle("chat-open",r.contains(document.elementFromPoint(innerWidth/2,innerHeight/2))),500)};
+  ["click","keyup"].forEach(e=>document.addEventListener(e,check));
 })();
 
 renderChips();renderLots();
